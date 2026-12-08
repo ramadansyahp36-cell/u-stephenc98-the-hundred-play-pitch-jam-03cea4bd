@@ -54,12 +54,18 @@ def check(text: str) -> None:
     # back (yesterday's pairings becoming tomorrow's feuds).
     if "quirks" not in text or "feuds" not in text:
         raise ValueError("pitch must name its replay engine (quirks, feuds)")
+    replay = lines[3][len("Why replay:"):].strip()
+    if "new" not in replay or "tomorrow" not in replay:
+        raise ValueError(
+            "replay line must name what changes and what draws the player back"
+        )
     if "table" not in text:
         raise ValueError("pitch must show the core loop at a table")
-    # The hook must be one sentence: exactly one sentence-ending mark,
-    # at the very end of its line.
+    # The hook must be one sentence: exactly one sentence-ending mark
+    # (period, exclamation or question mark), at the very end of its line.
     hook = lines[1][len("Hook:"):].strip()
-    if hook.count(".") != 1 or not hook.endswith("."):
+    terminators = sum(hook.count(mark) for mark in ".!?")
+    if terminators != 1 or hook[-1] not in ".!?":
         raise ValueError("hook must be exactly one sentence")
 
 
